@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<!-- saved from url=(0032)http://127.0.0.1:5500/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6-Month Pastel Planner</title>
+    <style>
+        :root {
+            --bg-color: #f7f5f0;
+            --header-bg: #e8d7f1; /* Pastel Purple */
+            --month-bg: #d6ebd9;  /* Pastel Green */
+            --day-bg: #fdf6e2;    /* Pastel Yellow */
+            --reward-bg: #fcd7d9; /* Pastel Pink */
+            --text-color: #4a4a4a;
+            --accent-color: #b8c0ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            background: var(--header-bg);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: #5c5470;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr 3fr;
+            }
+        }
+
+        /* Sidebar: Month Targets & Rewards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .month-goals-card {
+            border-top: 8px solid var(--month-bg);
+        }
+
+        .rewards-card {
+            border-top: 8px solid var(--reward-bg);
+            background-color: #fff9f9;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.4rem;
+            color: #555;
+            border-bottom: 2px dashed #ddd;
+            padding-bottom: 8px;
+        }
+
+        /* Input Styles */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            filter: brightness(0.95);
+        }
+
+        /* Task Lists */
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        li input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+            accent-color: var(--accent-color);
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        /* Daily Timeline Grid */
+        .timeline-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Custom Scrollbar for Days Grid */
+        .days-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        .days-grid::-webkit-scrollbar-thumb {
+            background: #e0e0e0;
+            border-radius: 4px;
+        }
+
+        .day-box {
+            background: var(--day-bg);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #f3ebd3;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .day-date {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #6b6049;
+            margin-bottom: 8px;
+        }
+
+        .day-tasks {
+            font-size: 0.85rem;
+        }
+
+        .day-input {
+            width: 100%;
+            border: none;
+            border-bottom: 1px dashed #ccc;
+            background: transparent;
+            padding: 4px 0;
+            font-size: 0.85rem;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌸 My Half-Year Pastel Planner 🌸</h1>
+    </header>
+
+    <div class="main-container">
+        
+        <!-- SIDEBAR: MONTHLY GOALS & REWARDS -->
+        <div class="sidebar">
+            
+            <!-- Month Selection & Goals -->
+            <div class="card month-goals-card">
+                <h2>📅 Monthly Objectives</h2>
+                <div class="input-group">
+                    <select id="month-select">
+                        <!-- Will be dynamically populated with the next 6 months -->
+                    <option value="July">July 2026</option><option value="August">August 2026</option><option value="September">September 2026</option><option value="October">October 2026</option><option value="November">November 2026</option><option value="December">December 2026</option></select>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="month-task-input" placeholder="Add a milestone task...">
+                    <button onclick="addMonthTask()">Add</button>
+                </div>
+                <ul id="month-tasks-list">
+                    <!-- Tasks will appear here -->
+                </ul>
+            </div>
+
+            <!-- Rewards Section -->
+            <div class="card rewards-card">
+                <h2>🎁 Milestone Rewards</h2>
+                <p style="font-size: 0.85rem; color: #888; margin-top: -5px;">What will you claim when tasks are complete?</p>
+                <div class="input-group">
+                    <input type="text" id="reward-input" placeholder="Type a reward (e.g., Spa day!)">
+                    <button onclick="addReward()" style="background-color: var(--reward-bg); color: #7c5254;">Add</button>
+                </div>
+                <ul id="rewards-list">
+                    <!-- Rewards will appear here -->
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- MAIN TIMELINE: ALL DAYS OF THE HALF YEAR -->
+        <div class="timeline-container">
+            <h2>📝 Daily Tracker (Next 180 Days)</h2>
+            <div class="days-grid" id="days-grid">
+                <!-- 182 Days will be generated automatically here -->
+            <div class="day-box">
+                <div class="day-date">Wed, Jul 15</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Jul 16</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Jul 17</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Jul 18</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Jul 19</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Jul 20</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Jul 21</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Jul 22</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Jul 23</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Jul 24</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Jul 25</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Jul 26</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Jul 27</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Jul 28</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Jul 29</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Jul 30</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Jul 31</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Aug 1</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Aug 2</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Aug 3</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Aug 4</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Aug 5</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Aug 6</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Aug 7</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Aug 8</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Aug 9</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Aug 10</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Aug 11</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Aug 12</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Aug 13</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Aug 14</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Aug 15</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Aug 16</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Aug 17</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Aug 18</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Aug 19</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Aug 20</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Aug 21</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Aug 22</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Aug 23</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Aug 24</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Aug 25</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Aug 26</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Aug 27</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Aug 28</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Aug 29</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Aug 30</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Aug 31</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Sep 1</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Sep 2</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Sep 3</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Sep 4</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Sep 5</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Sep 6</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Sep 7</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Sep 8</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Sep 9</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Sep 10</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Sep 11</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Sep 12</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Sep 13</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Sep 14</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Sep 15</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Sep 16</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Sep 17</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Sep 18</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Sep 19</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Sep 20</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Sep 21</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Sep 22</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Sep 23</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Sep 24</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Sep 25</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Sep 26</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Sep 27</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Sep 28</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Sep 29</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Sep 30</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Oct 1</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Oct 2</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Oct 3</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Oct 4</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Oct 5</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Oct 6</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Oct 7</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Oct 8</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Oct 9</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Oct 10</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Oct 11</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Oct 12</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Oct 13</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Oct 14</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Oct 15</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Oct 16</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Oct 17</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Oct 18</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Oct 19</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Oct 20</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Oct 21</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Oct 22</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Oct 23</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Oct 24</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Oct 25</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Oct 26</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Oct 27</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Oct 28</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Oct 29</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Oct 30</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Oct 31</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Nov 1</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Nov 2</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Nov 3</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Nov 4</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Nov 5</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Nov 6</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Nov 7</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Nov 8</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Nov 9</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Nov 10</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Nov 11</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Nov 12</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Nov 13</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Nov 14</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Nov 15</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Nov 16</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Nov 17</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Nov 18</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Nov 19</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Nov 20</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Nov 21</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Nov 22</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Nov 23</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Nov 24</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Nov 25</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Nov 26</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Nov 27</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Nov 28</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Nov 29</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Nov 30</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Dec 1</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Dec 2</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Dec 3</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Dec 4</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Dec 5</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Dec 6</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Dec 7</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Dec 8</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Dec 9</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Dec 10</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Dec 11</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Dec 12</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Dec 13</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Dec 14</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Dec 15</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Dec 16</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Dec 17</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Dec 18</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Dec 19</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Dec 20</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Dec 21</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Dec 22</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Dec 23</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Dec 24</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Dec 25</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Dec 26</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Dec 27</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Dec 28</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Dec 29</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Dec 30</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Dec 31</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Jan 1</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Jan 2</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Jan 3</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Jan 4</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Jan 5</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Wed, Jan 6</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Thu, Jan 7</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Fri, Jan 8</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sat, Jan 9</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Sun, Jan 10</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Mon, Jan 11</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div><div class="day-box">
+                <div class="day-date">Tue, Jan 12</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            </div></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Array to hold month names
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        
+        // 1. Setup Month Selector and Dynamic Days Grid based on today's date
+        const today = new Date();
+        const monthSelect = document.getElementById('month-select');
+        const daysGrid = document.getElementById('days-grid');
+
+        // Populate Month Dropdown for the next 6 months
+        for (let i = 0; i < 6; i++) {
+            let futureMonth = new Date(today.getFullYear(), today.getMonth() + i, 1);
+            let option = document.createElement('option');
+            option.value = monthNames[futureMonth.getMonth()];
+            option.textContent = `${monthNames[futureMonth.getMonth()]} ${futureMonth.getFullYear()}`;
+            monthSelect.appendChild(option);
+        }
+
+        // Generate Day Cards for exactly 182 days (approx. half year)
+        for (let i = 0; i < 182; i++) {
+            let currentDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+            let dateString = currentDay.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            
+            let dayBox = document.createElement('div');
+            dayBox.className = 'day-box';
+            
+            dayBox.innerHTML = `
+                <div class="day-date">${dateString}</div>
+                <div class="day-tasks">
+                    <input type="text" class="day-input" placeholder="• Add primary task...">
+                    <input type="text" class="day-input" placeholder="• Add secondary task...">
+                </div>
+            `;
+            daysGrid.appendChild(dayBox);
+        }
+
+        // 2. Add Functions for Monthly Tasks
+        function addMonthTask() {
+            const taskInput = document.getElementById('month-task-input');
+            const selectedMonth = monthSelect.value;
+            const taskText = taskInput.value.trim();
+
+            if (taskText === "") return;
+
+            const list = document.getElementById('month-tasks-list');
+            const li = document.createElement('li');
+            
+            li.innerHTML = `
+                <input type="checkbox" onchange="toggleTask(this)">
+                <span><strong>[${selectedMonth}]</strong> ${taskText}</span>
+            `;
+            
+            list.appendChild(li);
+            taskInput.value = "";
+        }
+
+        // 3. Add Functions for Rewards
+        function addReward() {
+            const rewardInput = document.getElementById('reward-input');
+            const rewardText = rewardInput.value.trim();
+
+            if (rewardText === "") return;
+
+            const list = document.getElementById('rewards-list');
+            const li = document.createElement('li');
+            
+            li.innerHTML = `
+                <input type="checkbox" onchange="toggleTask(this)">
+                <span>✨ ${rewardText}</span>
+            `;
+            
+            list.appendChild(li);
+            rewardInput.value = "";
+        }
+
+        // Helper to cross out completed items
+        function toggleTask(checkbox) {
+            const textSpan = checkbox.nextElementSibling;
+            if (checkbox.checked) {
+                textSpan.classList.add('completed');
+            } else {
+                textSpan.classList.remove('completed');
+            }
+        }
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+
+</body></html>
